@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-27T02:54:33.482Z",
+  "updated": "2026-11-29T02:11:13.543Z",
   "events": [
     {
       "title": "Weihnachtsspecial",
@@ -131,8 +131,8 @@
       "title": "mit GerdasGarage",
       "tag": "Kirchenrave",
       "allDay": false,
-      "start": "2027-01-09T17:00:00.000Z",
-      "end": "2027-01-09T22:00:00.000Z",
+      "start": "2027-01-09T16:15:00.000Z",
+      "end": "2027-01-09T21:15:00.000Z",
       "location": "",
       "description": ""
     },
@@ -259,6 +259,15 @@
       "allDay": false,
       "start": "2027-02-25T18:00:00.000Z",
       "end": "2027-02-25T21:00:00.000Z",
+      "location": "",
+      "description": ""
+    },
+    {
+      "title": "Literatur Garage",
+      "tag": "",
+      "allDay": false,
+      "start": "2027-02-28T15:00:00.000Z",
+      "end": "2027-02-28T18:30:00.000Z",
       "location": "",
       "description": ""
     }
