@@ -5,9 +5,8 @@
   const SEASONS = [{ effect: "snow", from: "11-01", until: "12-31" }];
   const STORAGE_KEY = "gerda-weather";
 
-  // Zum Testen lokal: ?heute=2026-12-24 (wie in script.js)
-  const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-  const testDay = isLocal ? new URLSearchParams(location.search).get("heute") : null;
+  // Zum Testen: ?heute=2026-12-24 (gleiche Regel wie in script.js, auch online)
+  const testDay = new URLSearchParams(location.search).get("heute");
   const todayKey = /^\d{4}-\d{2}-\d{2}$/.test(testDay ?? "")
     ? testDay
     : new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
@@ -140,10 +139,18 @@
     };
   };
 
+  // Größe aus der CSS-Box des Canvas (ohne Scrollleiste). Die Box ist so hoch wie der
+  // große Viewport (100lvh), deshalb ändert sie sich nicht, wenn iOS die Adressleiste
+  // ein- und ausblendet – dann wird auch nichts neu angelegt.
   const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = window.innerWidth;
-    height = window.innerHeight;
+    if (canvas.hidden) return; // ausgeblendet hat die Box keine Größe
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const nextWidth = canvas.clientWidth;
+    const nextHeight = canvas.clientHeight;
+    if (nextWidth === width && nextHeight === height && nextDpr === dpr) return;
+    dpr = nextDpr;
+    width = nextWidth;
+    height = nextHeight;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     const count = Math.min(150, Math.round((width * height) / 10000));
@@ -190,8 +197,10 @@
   const apply = () => {
     canvas.hidden = !enabled;
     toggle.setAttribute("aria-checked", String(enabled));
-    if (enabled) start();
-    else {
+    if (enabled) {
+      resize(); // Fenster kann sich geändert haben, während der Schnee aus war
+      start();
+    } else {
       stop();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -219,11 +228,18 @@
   });
 
   // Zustand setzen, bevor der Schalter sichtbar wird (sonst animiert er beim Laden)
-  resize();
   apply();
   header?.append(toggle);
 
-  window.addEventListener("resize", resize);
+  let resizeQueued = false;
+  window.addEventListener("resize", () => {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(() => {
+      resizeQueued = false;
+      resize();
+    });
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
     else if (enabled) start();

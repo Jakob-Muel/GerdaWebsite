@@ -453,7 +453,11 @@ h2 {
   font-size: clamp(2.4rem, 6vw, 4.2rem);
   line-height: 0.95;
   text-transform: uppercase;
-  overflow-wrap: anywhere;
+  /* Lange Wörter mit Trennstrich nach deutschen Regeln umbrechen,
+     nur wenn das Wörterbuch nichts findet, hart umbrechen */
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 .today-item__meta {
@@ -497,6 +501,7 @@ h2 {
   max-width: 36rem;
   font-size: 1.05rem;
   line-height: 1.5;
+  white-space: pre-line; /* Zeilenumbrüche aus der Kalender-Beschreibung */
   overflow-wrap: anywhere;
 }
 
@@ -563,6 +568,9 @@ h2 {
   font-size: clamp(1.5rem, 2.6vw, 2.1rem);
   line-height: 1;
   text-transform: uppercase;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 .agenda-item__meta {
@@ -636,6 +644,10 @@ h2 {
   min-height: 20rem;
   padding: 1.4rem clamp(1rem, 3vw, 2.6rem) 0;
   border-right: 1px solid rgba(246, 239, 219, 0.6);
+}
+
+.value-card:first-child {
+  padding-left: 0;
 }
 
 .value-card:last-child {
@@ -914,10 +926,12 @@ h2 {
    aber unter allen Inhalten und unter dem Header (siehe Safari-Statusleiste) */
 .weather {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   z-index: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100lvh;
   pointer-events: none;
 }
 
@@ -1137,6 +1151,16 @@ h2 {
 
   .agenda-item {
     grid-template-columns: 4rem minmax(0, 1fr);
+    padding-right: 0.9rem;
+  }
+
+  /* Datum über beide Zeilen (Titel und Uhrzeit), damit es mittig in der Karte sitzt */
+  .agenda-item__date {
+    grid-row: 1 / span 2;
+  }
+
+  .agenda-item h3 {
+    font-size: 1.4rem;
   }
 
   .agenda-item__meta {
@@ -1149,8 +1173,11 @@ h2 {
     grid-template-columns: 1fr;
   }
 
+  /* Untereinander: bündig mit Überschrift und Text darüber */
   .value-card {
     min-height: auto;
+    padding-right: 0;
+    padding-left: 0;
     padding-bottom: 2.5rem;
     border-right: 0;
     border-bottom: 1px solid rgba(246, 239, 219, 0.6);

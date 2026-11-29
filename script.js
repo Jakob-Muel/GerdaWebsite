@@ -50,7 +50,8 @@ function el(tag, className, text) {
   return node;
 }
 
-// Text mit klickbaren Links, ohne innerHTML
+// Text mit klickbaren Links, ohne innerHTML.
+// Satzzeichen direkt nach einem Link ("…/abc)." ) gehören nicht zur Adresse.
 function textWithLinks(className, text) {
   const node = el("p", className);
   text.split(/(https?:\/\/\S+)/).forEach((part, i) => {
@@ -58,9 +59,10 @@ function textWithLinks(className, text) {
       node.append(part);
       return;
     }
-    const link = el("a", "", part);
-    link.href = part;
-    node.append(link);
+    const [, url, trailing] = part.match(/^(.*?)([.,;:!?)\]]*)$/);
+    const link = el("a", "", url);
+    link.href = url;
+    node.append(link, trailing);
   });
   return node;
 }
@@ -68,7 +70,20 @@ function textWithLinks(className, text) {
 // Den Text, den Google Calendar automatisch für Meet-Links anhängt, nicht anzeigen.
 // Die Sprache wechselt (Deutsch, Englisch, Spanisch …), deshalb: alles vom Satzanfang bis zum Meet-/Support-Link weg.
 const MEET_TEXT = /[^.!?\n]*https:\/\/(?:meet|support)\.google\.com\/\S+/gi;
-const cleanDescription = (text = "") => text.replace(MEET_TEXT, "").trim();
+const cleanDescription = (text = "") =>
+  text
+    .replace(MEET_TEXT, "")
+    .replace(/^-?::~[:~-]*$/gm, "") // Trennlinien um Googles Meet-Block
+    .replace(/\n{3,}/g, "\n\n") // Leerzeilen, die vom Meet-Text übrig bleiben
+    .trim();
+
+// Titel werden per CSS in Großbuchstaben gezeigt. Im DOM stehen sie klein, weil Safari
+// großgeschriebene Wörter (also jedes deutsche Nomen) nicht automatisch trennt.
+function titleHeading(title) {
+  const heading = el("h3", "", title.toLocaleLowerCase("de-DE"));
+  heading.setAttribute("aria-label", title);
+  return heading;
+}
 
 function timeText(event) {
   if (event.allDay) return event.start === event.end ? "Ganztägig" : "Mehrtägig";
@@ -83,7 +98,7 @@ function renderToday(event) {
   const head = el("div");
   head.append(el("p", "today-item__label", "Heute"));
   if (event.tag) head.append(el("p", "today-item__tag", event.tag));
-  head.append(el("h3", "", event.title));
+  head.append(titleHeading(event.title));
 
   const meta = el("p", "today-item__meta", timeText(event));
   if (event.location) meta.append(el("span", "", event.location));
@@ -118,7 +133,7 @@ function renderEvent(event) {
 
   const body = el("div");
   if (event.tag) body.append(el("p", "agenda-item__tag", event.tag));
-  body.append(el("h3", "", event.title));
+  body.append(titleHeading(event.title));
 
   const meta = el("div", "agenda-item__meta");
   meta.append(el("span", "", timeText(event)));
@@ -159,8 +174,9 @@ async function loadEvents() {
     const updated = data.updated;
     const now = getNow();
     const todayKey = dayKey(now);
+    // Ganztägige Termine gelten bis Mitternacht (Berlin), andere bis zu ihrem Ende
     const upcoming = data.events.filter((event) =>
-      event.allDay ? toDate(event.end, true).getTime() + 12 * 3600 * 1000 > now : new Date(event.end) > now,
+      event.allDay ? eventDays(event)[1] >= todayKey : new Date(event.end) > now,
     );
     const isToday = (event) => {
       const [first, last] = eventDays(event);
@@ -176,14 +192,17 @@ async function loadEvents() {
       today.replaceChildren(...todays.map(renderToday));
       today.hidden = false;
     }
-    if (!events.length) {
-      agenda.replaceChildren(el("p", "agenda__status", "Aktuell sind keine Termine eingetragen. Schau bei Instagram vorbei."));
-      return;
-    }
-    renderAgenda(events);
     if (updatedNote && updated) {
       updatedNote.textContent = `Stand: ${fmt.full.format(new Date(updated))} Uhr`;
     }
+    if (!events.length) {
+      const message = todays.length
+        ? "Danach sind gerade keine weiteren Termine eingetragen. Schau bei Instagram vorbei."
+        : "Aktuell sind keine Termine eingetragen. Schau bei Instagram vorbei.";
+      agenda.replaceChildren(el("p", "agenda__status", message));
+      return;
+    }
+    renderAgenda(events);
   } catch {
     agenda.replaceChildren(el("p", "agenda__status", "Die Termine konnten gerade nicht geladen werden. Aktuelles findest du bei Instagram."));
   }

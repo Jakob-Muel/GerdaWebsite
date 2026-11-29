@@ -39,13 +39,41 @@ const day = (d) => {
 };
 const clean = (s) => (s ? String(s.val ?? s).replace(/\s+/g, " ").trim() : "");
 
+// Google speichert formatierte Beschreibungen (fett, Links, Absätze) als HTML.
+// Für die Webseite reiner Text: Absätze bleiben Zeilenumbrüche, Links werden zur Adresse.
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const decodeEntities = (s) =>
+  s.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (match, code) => {
+    if (code[0] !== "#") return ENTITIES[code.toLowerCase()] ?? match;
+    const n = code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+    return Number.isFinite(n) ? String.fromCodePoint(n) : match;
+  });
+const stripTags = (s) => s.replace(/<[^>]*>/g, "");
+const cleanDescription = (s) => {
+  if (!s) return "";
+  const text = String(s.val ?? s)
+    .replace(/\r\n?/g, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|li|h\d)>/gi, "\n")
+    .replace(/<a\s[^>]*href=["']([^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi, (_, href, label) => {
+      const text = stripTags(label).trim();
+      return !text || text === href ? href : `${text} (${href})`;
+    });
+  return decodeEntities(stripTags(text))
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+};
+
 const out = [];
 
 function push(ev, start, end) {
   // abgesagte Termine (auch einzelne Termine einer Serie) nicht anzeigen
   if (ev.status === "CANCELLED") return;
   const summary = clean(ev.summary);
-  const description = clean(ev.description);
+  const description = cleanDescription(ev.description);
   const location = clean(ev.location);
   if (!summary || isBlocked(summary)) return;
 
