@@ -12,6 +12,11 @@
   --radius: 1.25rem;
   --display: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
   --sans: "Arial", "Helvetica Neue", sans-serif;
+  /* Inhalt bleibt auf großen Bildschirmen in einer mittigen Spalte,
+     die Hintergründe laufen trotzdem über die volle Breite */
+  --content: 87.5rem;
+  --gutter: clamp(1rem, 5vw, 5.5rem);
+  --pad-x: max(var(--gutter), (100% - var(--content)) / 2);
 }
 
 * {
@@ -81,7 +86,7 @@ button {
   align-items: center;
   justify-content: space-between;
   height: 5.4rem;
-  padding: 0.65rem clamp(1rem, 3vw, 3.5rem);
+  padding: 0.65rem max(clamp(1rem, 3vw, 3.5rem), (100% - var(--content)) / 2);
   color: var(--cream);
   background: var(--ink);
   border-bottom: 1px solid rgba(246, 239, 219, 0.25);
@@ -130,7 +135,7 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(22rem, 0.86fr);
   min-height: 100svh;
-  padding: clamp(8rem, 13vw, 10rem) clamp(1rem, 5vw, 5.5rem) 6.5rem;
+  padding: clamp(8rem, 13vw, 10rem) var(--pad-x) 6.5rem;
   color: var(--cream);
   background: var(--wine);
   border-bottom: var(--line);
@@ -366,7 +371,7 @@ h2 {
 
 .section {
   scroll-margin-top: 5.4rem;
-  padding: clamp(5rem, 9vw, 9rem) clamp(1rem, 5vw, 5.5rem);
+  padding: clamp(5rem, 9vw, 9rem) var(--pad-x);
   border-bottom: var(--line);
 }
 
@@ -400,6 +405,20 @@ h2 {
 .agenda {
   display: grid;
   gap: 0.9rem;
+}
+
+/* Termine als schmalere, mittige Spalte: Uhrzeit bleibt nah am Titel,
+   Überschrift, Liste und Links stehen bündig übereinander */
+.program > * {
+  max-width: 64rem;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+/* Einleitung unter der Überschrift, wie am Handy */
+.program .section-heading {
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
 }
 
 .today {
@@ -607,7 +626,8 @@ h2 {
 }
 
 .program-note__title {
-  margin: 2.6rem 0 1rem;
+  margin-top: 2.6rem;
+  margin-bottom: 1rem;
 }
 
 .about {
@@ -629,7 +649,7 @@ h2 {
 
 .about__statement > p:last-child {
   max-width: 48rem;
-  margin: 0 0 0 auto;
+  margin: 0;
   font-size: clamp(1.2rem, 2vw, 1.65rem);
   line-height: 1.5;
 }
@@ -792,8 +812,11 @@ h2 {
 }
 
 .legal {
+  padding: calc(5.4rem + clamp(3rem, 7vw, 6rem)) var(--pad-x) clamp(4rem, 8vw, 7rem);
+}
+
+.legal > * {
   max-width: 52rem;
-  padding: calc(5.4rem + clamp(3rem, 7vw, 6rem)) clamp(1rem, 5vw, 5.5rem) clamp(4rem, 8vw, 7rem);
 }
 
 .legal h1 {
@@ -878,7 +901,7 @@ h2 {
   grid-template-columns: 1fr auto auto;
   gap: 2rem;
   align-items: end;
-  padding: 2.5rem clamp(1rem, 5vw, 5.5rem);
+  padding: 2.5rem var(--pad-x);
   color: var(--cream);
   background: var(--ink);
 }
