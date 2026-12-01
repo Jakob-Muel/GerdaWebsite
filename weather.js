@@ -147,6 +147,7 @@
     const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
     const nextWidth = canvas.clientWidth;
     const nextHeight = canvas.clientHeight;
+    if (!nextWidth || !nextHeight) return; // noch kein Layout – ResizeObserver meldet sich
     if (nextWidth === width && nextHeight === height && nextDpr === dpr) return;
     dpr = nextDpr;
     width = nextWidth;
@@ -232,14 +233,20 @@
   header?.append(toggle);
 
   let resizeQueued = false;
-  window.addEventListener("resize", () => {
+  const queueResize = () => {
     if (resizeQueued) return;
     resizeQueued = true;
     requestAnimationFrame(() => {
       resizeQueued = false;
       resize();
     });
-  });
+  };
+  // Die Canvas-Box selbst beobachten: Beim Laden kann sie noch eine falsche Größe haben
+  // (Layout/Viewport noch nicht fertig, z. B. nach Reload). Ohne Nachmessen bliebe die
+  // Pixelfläche zu klein und würde verzerrt hochskaliert (unscharfe, gestreckte Flocken).
+  if ("ResizeObserver" in window) new ResizeObserver(queueResize).observe(canvas);
+  window.addEventListener("resize", queueResize); // fängt auch Zoom (devicePixelRatio) ab
+  window.addEventListener("pageshow", queueResize); // Rückkehr aus dem Back-Forward-Cache
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
     else if (enabled) start();
