@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01T02:23:11.417Z",
+  "updated": "2026-12-03T19:34:45.625Z",
   "events": [
     {
       "title": "2 Weihnachtgsgarage",
@@ -261,6 +261,15 @@
       "end": "2027-02-28T18:30:00.000Z",
       "location": "",
       "description": ""
+    },
+    {
+      "title": "Plenum [Mitglieder]",
+      "tag": "",
+      "allDay": false,
+      "start": "2027-03-02T17:00:00.000Z",
+      "end": "2027-03-02T18:00:00.000Z",
+      "location": "",
+      "description": "Absprache anstehender Veranstaltungen, Austausch für Unterstützung und Vereinsvorgehen"
     }
   ]
 }
